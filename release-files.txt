@@ -1,0 +1,28 @@
+# Explicit source-release allowlist. Add new distributable files here.
+.gitattributes
+.github/workflows/tests.yml
+.gitignore
+CHANGELOG.md
+CONTRIBUTING.md
+LICENSE
+README.md
+Setup.cmd
+Setup.ps1
+THIRD_PARTY.md
+VERSION
+Vidbox Downloader.cmd
+decode-streams.cjs
+python-runtime.ps1
+requirements.txt
+release-files.txt
+test_release_package.py
+test_vidbox_downloader.py
+test_vidbox_gui.py
+test_vidbox_native.py
+test_vidbox_recovery.py
+tools/build_release.py
+vidbox-downloader.ps1
+vidbox-http.ps1
+vidbox_downloader.py
+vidbox_gui.py
+vidbox_native.py
