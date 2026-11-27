@@ -1,6 +1,6 @@
 # Vidbox Downloader
 
-A Windows desktop downloader with a season/episode picker, sequential downloads,
+A Windows desktop downloader for video files from the vidbox.wtf website, with a season/episode picker, sequential downloads,
 resumable progress, and a configurable speed limit. Includes a command-line interface.
 
 ## Features
