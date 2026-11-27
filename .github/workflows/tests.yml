@@ -1,1 +1,57 @@
+name: Tests
 
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install FFmpeg
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'FFmpeg installation failed.' }
+          }
+          ffmpeg -version
+          ffprobe -version
+      - name: Install Python packages
+        run: python -m pip install -r requirements.txt
+      - name: Check dependencies and scripts
+        shell: pwsh
+        run: |
+          & .\Setup.ps1 -CheckOnly
+          node --check decode-streams.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'JavaScript syntax check failed.' }
+          Get-ChildItem -Filter '*.ps1' | ForEach-Object {
+            $parseTokens = $null
+            $parseErrors = $null
+            [void][Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$parseTokens, [ref]$parseErrors)
+            if ($parseErrors.Count) { throw "PowerShell parse errors in $($_.Name)" }
+          }
+      - name: Run local tests
+        run: python -m unittest discover -p "test_*.py" -v
+      - name: Build source archive
+        run: python tools/build_release.py
